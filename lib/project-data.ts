@@ -13,12 +13,33 @@ async function getProjectCollection() {
   }
 }
 
-function fallbackProjects(limit?: number): Project[] {
-  if (typeof limit === "number") {
-    return demoProjects.slice(0, Math.min(limit, demoProjects.length));
-  }
+// Convert MongoDB documents with ObjectId to plain JSON serializable objects
+// required across the Server-to-Client Component boundary in Next.js
+function serializeProject(doc: any): Project {
+  const plain = {
+    ...doc,
+    _id: doc._id ? doc._id.toString() : "",
+    order: doc.order ?? 0,
+    title: doc.title ?? "",
+    image: doc.image ?? "",
+    shortDescription: doc.shortDescription ?? "",
+    fullDescription: doc.fullDescription ?? "",
+    techStack: Array.isArray(doc.techStack) ? doc.techStack : [],
+    liveUrl: doc.liveUrl ?? "",
+    githubUrl: doc.githubUrl ?? "",
+    challenges: Array.isArray(doc.challenges) ? doc.challenges : [],
+    futurePlans: Array.isArray(doc.futurePlans) ? doc.futurePlans : [],
+  };
 
-  return demoProjects;
+  return JSON.parse(JSON.stringify(plain));
+}
+
+function fallbackProjects(limit?: number): Project[] {
+  const projects = typeof limit === "number"
+    ? demoProjects.slice(0, Math.min(limit, demoProjects.length))
+    : demoProjects;
+
+  return projects.map(serializeProject);
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
@@ -29,17 +50,17 @@ export async function getFeaturedProjects(): Promise<Project[]> {
       return fallbackProjects(3);
     }
 
-    const projects = await collection
+    const rawProjects = await collection
       .find({})
       .sort({ order: 1 })
       .limit(3)
       .toArray();
 
-    if (!projects || projects.length === 0) {
+    if (!rawProjects || rawProjects.length === 0) {
       return fallbackProjects(3);
     }
 
-    return projects;
+    return rawProjects.map(serializeProject);
   } catch (error) {
     console.error("[project-data] Failed to load featured projects:", error);
     return fallbackProjects(3);
@@ -54,13 +75,13 @@ export async function getAllProjects(): Promise<Project[]> {
       return fallbackProjects();
     }
 
-    const projects = await collection.find({}).sort({ order: 1 }).toArray();
+    const rawProjects = await collection.find({}).sort({ order: 1 }).toArray();
 
-    if (!projects || projects.length === 0) {
+    if (!rawProjects || rawProjects.length === 0) {
       return fallbackProjects();
     }
 
-    return projects;
+    return rawProjects.map(serializeProject);
   } catch (error) {
     console.error("[project-data] Failed to load all projects:", error);
     return fallbackProjects();
@@ -72,24 +93,27 @@ export async function getProjectById(id: string): Promise<Project | null> {
     const collection = await getProjectCollection();
 
     if (!collection) {
-      return demoProjects.find((project) => project._id.toString() === id) ?? null;
+      const demo = demoProjects.find((p) => p._id.toString() === id);
+      return demo ? serializeProject(demo) : null;
     }
 
     const projectByStringId = await collection.findOne({ _id: id });
     if (projectByStringId) {
-      return projectByStringId;
+      return serializeProject(projectByStringId);
     }
 
     if (ObjectId.isValid(id)) {
       const projectByObjectId = await collection.findOne({ _id: new ObjectId(id) });
       if (projectByObjectId) {
-        return projectByObjectId;
+        return serializeProject(projectByObjectId);
       }
     }
 
-    return demoProjects.find((project) => project._id.toString() === id) ?? null;
+    const demo = demoProjects.find((p) => p._id.toString() === id);
+    return demo ? serializeProject(demo) : null;
   } catch (error) {
     console.error(`[project-data] Failed to find project ${id}:`, error);
-    return demoProjects.find((project) => project._id.toString() === id) ?? null;
+    const demo = demoProjects.find((p) => p._id.toString() === id);
+    return demo ? serializeProject(demo) : null;
   }
 }

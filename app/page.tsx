@@ -7,7 +7,10 @@ import Skills from "@/components/Skills";
 import { getFeaturedProjects } from "@/lib/project-data";
 
 const Home = async () => {
-  const featuredProjects = await getFeaturedProjects();
+  const rawProjects = await getFeaturedProjects();
+  // Ensure strict JSON-serializable plain objects across the RSC-to-Client boundary
+  const featuredProjects = JSON.parse(JSON.stringify(rawProjects));
+
   return (
     <div>
       <Hero />

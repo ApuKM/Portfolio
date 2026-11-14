@@ -6,7 +6,7 @@ import { FaGithub } from "react-icons/fa";
 
 export default function ProjectCard({ project }: { project: Project }) {
   return (
-    <div className="group flex flex-col h-full overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-all duration-300 hover:shadow-md hover:border-primary/40">
+    <div className="group flex flex-col h-full overflow-hidden rounded-2xl border border-border bg-surface shadow-sm transition-[border-color,box-shadow] duration-300 hover:shadow-xl hover:border-primary/40">
       
       {/* Image Section - shrink-0 prevents it from resizing if content is long */}
       <div className="relative h-52 w-full shrink-0 overflow-hidden bg-surface-secondary">

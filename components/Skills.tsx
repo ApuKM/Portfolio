@@ -3,9 +3,9 @@
 import React from "react";
 import { motion, Variants } from "framer-motion";
 import { LayoutTemplate, Server, Sparkles } from "lucide-react";
+import { TiltCard } from "@/components/motion";
 
 export default function Skills() {
-  // Skill data with arbitrary proficiency percentages for the graphical bars
   const skillCategories = [
     {
       title: "Frontend",
@@ -15,7 +15,7 @@ export default function Skills() {
         { name: "TypeScript", level: 85 },
         { name: "Tailwind CSS", level: 95 },
         { name: "Zustand", level: 80 },
-        { name: "HeroUI/ ShadcnUI", level: 80 },
+        { name: "HeroUI / ShadcnUI", level: 80 },
       ],
     },
     {
@@ -37,28 +37,28 @@ export default function Skills() {
         { name: "Vibe Coding", level: 90 },
         { name: "Git & Version Control", level: 95 },
         { name: "Vercel & Render", level: 80 },
-        { name: "Leet Code", level: 20 },
+        { name: "LeetCode", level: 65 },
       ],
     },
   ];
 
-  // --- Animation Variants ---
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
     visible: {
       opacity: 1,
       transition: {
-        staggerChildren: 0.4, // Staggers the appearance of each category card
+        staggerChildren: 0.15,
       },
     },
   };
 
   const cardVariants: Variants = {
-    hidden: { opacity: 0, y: 30 },
+    hidden: { opacity: 0, y: 30, filter: "blur(4px)" },
     visible: {
       opacity: 1,
       y: 0,
-      transition: { duration: 0.6, ease: "easeOut" },
+      filter: "blur(0px)",
+      transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
     },
   };
 
@@ -100,56 +100,65 @@ export default function Skills() {
             const Icon = category.icon;
 
             return (
-              <motion.div
-                key={idx}
-                variants={cardVariants}
-                className="bg-background border border-border rounded-2xl p-8 shadow-sm hover:shadow-md transition-shadow duration-300"
-              >
-                {/* Category Header */}
-                <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border">
-                  <div className="p-3 bg-primary/10 rounded-lg text-primary">
-                    <Icon size={24} strokeWidth={2} />
-                  </div>
-                  <h3 className="text-xl font-bold text-foreground">
-                    {category.title}
-                  </h3>
-                </div>
-
-                {/* Skill Bars */}
-                <div className="space-y-6">
-                  {category.skills.map((skill, skillIdx) => (
-                    <div key={skillIdx}>
-                      {/* Skill Info */}
-                      <div className="flex justify-between items-center mb-2">
-                        <span className="text-sm font-semibold text-foreground-muted">
-                          {skill.name}
-                        </span>
-                        <span className="text-xs font-bold text-foreground-subtle">
-                          {skill.level}%
-                        </span>
+              <motion.div key={idx} variants={cardVariants} className="h-full">
+                <TiltCard maxTilt={6} glareEffect glareOpacity={0.08} className="h-full">
+                  <div className="h-full bg-background border border-border rounded-2xl p-8 shadow-sm transition-[border-color,box-shadow] duration-300 hover:shadow-xl hover:border-primary/40 flex flex-col">
+                    {/* Category Header */}
+                    <div className="flex items-center gap-3 mb-8 pb-4 border-b border-border">
+                      <div className="p-3 bg-primary/10 rounded-xl text-primary">
+                        <Icon size={24} strokeWidth={2} />
                       </div>
-
-                      {/* Graphical Progress Bar Track */}
-                      <div className="w-full h-2.5 bg-surface-secondary rounded-full overflow-hidden border border-border/50">
-                        {/* Animated Fill with Gradient */}
-                        <motion.div
-                          initial={{ width: 0 }}
-                          whileInView={{ width: `${skill.level}%` }}
-                          viewport={{ once: true }}
-                          transition={{
-                            duration: 1.2,
-                            ease: "easeOut",
-                            delay: 0.3 + skillIdx * 0.1, // Staggers the bars loading inside the card
-                          }}
-                          className="h-full rounded-full bg-gradient-to-r from-primary to-accent relative"
-                        >
-                          {/* Optional: Adds a subtle shine effect to the bar */}
-                          <div className="absolute top-0 right-0 bottom-0 left-0 bg-gradient-to-b from-white/20 to-transparent"></div>
-                        </motion.div>
-                      </div>
+                      <h3 className="text-xl font-bold text-foreground">
+                        {category.title}
+                      </h3>
                     </div>
-                  ))}
-                </div>
+
+                    {/* Skill Bars */}
+                    <div className="space-y-6 flex-1">
+                      {category.skills.map((skill, skillIdx) => (
+                        <div key={skillIdx}>
+                          {/* Skill Info */}
+                          <div className="flex justify-between items-center mb-2">
+                            <span className="text-sm font-semibold text-foreground-muted">
+                              {skill.name}
+                            </span>
+                            <span className="text-xs font-bold text-foreground-subtle">
+                              {skill.level}%
+                            </span>
+                          </div>
+
+                          {/* Graphical Progress Bar Track */}
+                          <div className="w-full h-2.5 bg-surface-secondary rounded-full overflow-hidden border border-border/50">
+                            {/* Animated Fill with Gradient */}
+                            <motion.div
+                              initial={{ width: 0 }}
+                              whileInView={{ width: `${skill.level}%` }}
+                              viewport={{ once: true }}
+                              transition={{
+                                duration: 1.1,
+                                ease: [0.22, 1, 0.36, 1],
+                                delay: 0.2 + skillIdx * 0.08,
+                              }}
+                              className="h-full rounded-full bg-gradient-to-r from-primary via-teal-500 to-accent relative overflow-hidden"
+                            >
+                              {/* Moving Shimmer Highlight */}
+                              <motion.div
+                                animate={{ x: ["-100%", "200%"] }}
+                                transition={{
+                                  duration: 2.5,
+                                  repeat: Infinity,
+                                  ease: "easeInOut",
+                                  repeatDelay: 1,
+                                }}
+                                className="absolute inset-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent"
+                              />
+                            </motion.div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </TiltCard>
               </motion.div>
             );
           })}
