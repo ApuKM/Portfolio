@@ -5,11 +5,10 @@ import FeaturedProjectsContainer from "@/components/FeaturedContainer";
 import Hero from "@/components/Hero";
 import Skills from "@/components/Skills";
 import { getFeaturedProjects } from "@/lib/project-data";
+import { Suspense } from "react";
 
-const Home = async () => {
-  const rawProjects = await getFeaturedProjects();
-  // Ensure strict JSON-serializable plain objects across the RSC-to-Client boundary
-  const featuredProjects = JSON.parse(JSON.stringify(rawProjects));
+const Home = () => {
+  const rawProjects =  getFeaturedProjects();
 
   return (
     <div>
@@ -17,7 +16,8 @@ const Home = async () => {
       <About />
       <Skills />
       <Education />
-      <FeaturedProjectsContainer projects={featuredProjects} />
+      <Suspense fallback={"Loading"}></Suspense>
+      <FeaturedProjectsContainer rawProjectsPromise={rawProjects} />
       <Contact />
     </div>
   );

@@ -5,14 +5,14 @@ import { ScrollReveal, TiltCard } from "@/components/motion";
 import { motion } from "framer-motion";
 import ProjectCard from "./ProjectCard";
 import Link from "next/link";
-
-interface FeaturedProjectsContainerProps {
-  projects: Project[];
-}
+import { use } from "react";
 
 export default function FeaturedProjectsContainer({
-  projects,
-}: FeaturedProjectsContainerProps) {
+  rawProjectsPromise,
+}: {
+  rawProjectsPromise: Promise<Project[]>;
+}) {
+  const projects = use(rawProjectsPromise);
   return (
     <section
       id="projects"
